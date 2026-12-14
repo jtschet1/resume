@@ -1,0 +1,21 @@
+---
+import Base from "../layouts/Base.astro";
+import CertList from "../components/CertList.astro";
+import { getCerts } from "../lib/util";
+
+const certs = await getCerts();
+---
+<Base title="Certifications" description="Certifications in machine learning, Claude Code and agent skills.">
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">Certifications</p>
+      <h1>Always learning</h1>
+      <p class="lede">Courses and certifications I've completed. Each one links to its credential so you can verify it.</p>
+    </header>
+    <div class="list"><CertList certs={certs} /></div>
+  </div>
+</Base>
+
+<style>
+  .list { max-width: 52rem; }
+</style>

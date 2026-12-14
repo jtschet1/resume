@@ -1,0 +1,44 @@
+---
+import { site } from "../lib/site";
+import Icon from "./Icon.astro";
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container inner">
+    <div class="cta">
+      <p class="eyebrow">Get in touch</p>
+      <h2>Let's build something.</h2>
+      <p>I'm always happy to talk about backend systems, AI agents and MCP, or an interesting role.</p>
+      <div class="row">
+        <a class="btn primary" href={`mailto:${site.email}`}><Icon name="mail" />Email me</a>
+        <button class="btn copy-email" type="button" data-email={site.email} aria-live="polite">Copy email</button>
+      </div>
+    </div>
+    <div class="bottom">
+      <p>© {year} {site.name}. Built with Astro, hosted on GitHub Pages.</p>
+      <div class="social">
+        <a href={site.github} target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><Icon name="github" /></a>
+        <a href={site.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin" /></a>
+        <a href={`mailto:${site.email}`} aria-label="Email" title="Email"><Icon name="mail" /></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { margin-top: 5rem; border-top: 1px solid var(--line); background: var(--bg-sunk); }
+  .cta { padding: 4rem 0 3rem; max-width: 36rem; }
+  .cta h2 { margin: 0 0 .5rem; font-size: clamp(1.6rem, 3.5vw, 2.1rem); }
+  .cta p { margin: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+  .copy-email[data-copied] { border-color: var(--accent); color: var(--accent); }
+  .bottom {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
+    padding: 1.5rem 0 2rem; border-top: 1px solid var(--line); font-size: .85rem; color: var(--faint);
+  }
+  .bottom p { margin: 0; }
+  .social { display: flex; gap: 1.1rem; }
+  .social a { color: var(--muted); display: inline-flex; transition: color .15s, transform .15s; }
+  .social a:hover { color: var(--accent); transform: translateY(-2px); }
+  .social :global(svg) { width: 20px; height: 20px; }
+</style>

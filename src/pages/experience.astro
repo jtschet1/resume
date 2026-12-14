@@ -1,0 +1,25 @@
+---
+import Base from "../layouts/Base.astro";
+import Job from "../components/Job.astro";
+import { getJobs, yearsOfExperience } from "../lib/util";
+
+const jobs = await getJobs();
+const years = await yearsOfExperience();
+---
+<Base title="Experience" description="Work history: Dell Technologies and Southwest Research Institute.">
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">Experience</p>
+      <h1>Where I've worked</h1>
+      <p class="lede">{years}+ years across enterprise AI tooling and real-time infrastructure software.</p>
+    </header>
+    <div class="timeline">
+      {jobs.map((job) => <section id={job.id}><Job job={job} /></section>)}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .timeline { max-width: 48rem; }
+  section { scroll-margin-top: 90px; }
+</style>

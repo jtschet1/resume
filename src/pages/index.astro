@@ -1,0 +1,144 @@
+---
+import Base from "../layouts/Base.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import CertList from "../components/CertList.astro";
+import Icon from "../components/Icon.astro";
+import { site } from "../lib/site";
+import { url, range, getJobs, getProjects, getCerts, yearsOfExperience } from "../lib/util";
+
+const jobs = await getJobs();
+const projects = await getProjects();
+const featured = projects.filter((p) => p.data.featured);
+const certs = await getCerts();
+const years = await yearsOfExperience();
+const current = jobs.find((j) => !j.data.end) ?? jobs[0];
+
+const stats = [
+  { value: `${years}+`, label: "years shipping software" },
+  { value: `${projects.filter((p) => p.data.status === "live").length}`, label: "side projects live" },
+  { value: `${certs.length}`, label: "certifications" },
+];
+---
+<Base>
+  <section class="hero container">
+    <div class="intro">
+      <p class="eyebrow">{current.data.role} · {current.data.company}</p>
+      <h1>Hi, I'm Johann. I build backend systems and the tools <span>AI agents</span> run on.</h1>
+      <p class="lede">
+        Python microservices, MCP servers, agent workflows and the data pipelines underneath them. {years}+ years of
+        turning messy requirements into production software.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href={url("projects/")}>See my projects <Icon name="arrow-right" /></a>
+        <a class="btn" href={url(site.resumePdf)} target="_blank" rel="noopener"><Icon name="file" />Résumé</a>
+        <a class="icon-btn" href={site.github} target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><Icon name="github" /></a>
+        <a class="icon-btn" href={site.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin" /></a>
+      </div>
+    </div>
+
+    <aside class="now card" aria-label="Right now">
+      <div class="now-bar" aria-hidden="true"><i></i><i></i><i></i><span>now.md</span></div>
+      <dl>
+        <div><dt>Working at</dt><dd>{current.data.company}, as {current.data.role}</dd></div>
+        <div><dt>Building</dt><dd>MCP servers and LangGraph agent workflows</dd></div>
+        <div><dt>Side project</dt><dd><a href={url(`projects/${featured[0].id}/`)}>{featured[0].data.title}</a></dd></div>
+        <div><dt>Latest cert</dt><dd>{certs[0].data.name}</dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <section class="container">
+    <ul class="stats">
+      {stats.map((s) => <li><strong>{s.value}</strong><span>{s.label}</span></li>)}
+    </ul>
+  </section>
+
+  <section class="section container">
+    <div class="section-head">
+      <h2>Featured projects</h2>
+      <a class="more" href={url("projects/")}>All projects <span class="arrow">→</span></a>
+    </div>
+    <div class="grid">
+      {featured.map((p) => <ProjectCard project={p} />)}
+    </div>
+  </section>
+
+  <section class="section container split">
+    <div>
+      <div class="section-head">
+        <h2>Experience</h2>
+        <a class="more" href={url("experience/")}>Details <span class="arrow">→</span></a>
+      </div>
+      <ol class="jobs">
+        {jobs.map((j) => (
+          <li>
+            <a class="card linked job" href={url(`experience/#${j.id}`)}>
+              <span class="when">{range(j.data.start, j.data.end)}</span>
+              <strong>{j.data.role}</strong>
+              <span class="co">{j.data.company}</span>
+              <span class="sum">{j.data.summary}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div>
+      <div class="section-head">
+        <h2>Certifications</h2>
+        <a class="more" href={url("certifications/")}>All {certs.length} <span class="arrow">→</span></a>
+      </div>
+      <CertList certs={certs.slice(0, 3)} compact />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { display: grid; gap: 3rem; align-items: center; padding-top: 5rem; padding-bottom: 3rem; }
+  @media (min-width: 920px) { .hero { grid-template-columns: 1.5fr 1fr; padding-top: 7rem; padding-bottom: 4rem; } }
+  h1 { margin: 0; font-size: clamp(2.3rem, 5.4vw, 3.7rem); line-height: 1.06; letter-spacing: -0.04em; font-weight: 750; }
+  h1 span {
+    background: linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent) 55%, var(--text)));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lede { margin: 1.4rem 0 0; font-size: 1.13rem; max-width: 36rem; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 2rem; }
+  .icon-btn {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line);
+    color: var(--muted); transition: color .15s, border-color .15s, transform .15s;
+  }
+  .icon-btn:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-1px); }
+  .icon-btn :global(svg) { width: 20px; height: 20px; }
+
+  .now { overflow: hidden; font-size: .92rem; box-shadow: var(--shadow); }
+  .now-bar { display: flex; align-items: center; gap: .4rem; padding: .7rem 1rem; border-bottom: 1px solid var(--line); background: var(--bg-sunk); }
+  .now-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .now-bar span { margin-left: .5rem; font-family: var(--mono); font-size: .75rem; color: var(--faint); }
+  dl { margin: 0; padding: .5rem 1.2rem 1rem; }
+  dl div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: .7rem 0; border-bottom: 1px dashed var(--line); }
+  dl div:last-child { border-bottom: 0; }
+  dt { font-family: var(--mono); font-size: .75rem; color: var(--accent); padding-top: .15rem; }
+  dd { margin: 0; color: var(--text); }
+  dd a { border-bottom: 1px solid var(--accent); }
+  dd a:hover { color: var(--accent); }
+
+  .stats {
+    list-style: none; margin: 0; padding: 1.5rem 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .stats li { display: flex; flex-direction: column; }
+  .stats strong { font-size: clamp(1.6rem, 4vw, 2.2rem); letter-spacing: -0.03em; line-height: 1.1; }
+  .stats span { font-size: .85rem; }
+
+  .grid { display: grid; gap: 1.25rem; }
+  @media (min-width: 760px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .split { display: grid; gap: 3rem; }
+  @media (min-width: 920px) { .split { grid-template-columns: 1fr 1fr; } }
+  .jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+  .job { display: grid; gap: .1rem; padding: 1.1rem 1.25rem; }
+  .job .when { font-family: var(--mono); font-size: .75rem; color: var(--faint); }
+  .job strong { font-size: 1.02rem; }
+  .job:hover strong { color: var(--accent); }
+  .job .co { color: var(--text); font-size: .92rem; }
+  .job .sum { font-size: .9rem; margin-top: .35rem; }
+</style>

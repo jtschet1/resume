@@ -1,0 +1,88 @@
+---
+import { Image, getImage } from "astro:assets";
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import { url, getProjects } from "../../lib/util";
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, prev: projects[i - 1], next: projects[i + 1] },
+  }));
+}
+
+const { project, prev, next } = Astro.props;
+const p = project.data;
+const { Content } = await render(project);
+const og = p.cover ? await getImage({ src: p.cover, width: 1200, format: "jpg" }) : undefined;
+---
+<Base title={p.title} description={p.summary} image={og?.src}>
+  <article class="container">
+    <header class="head">
+      <a class="back" href={url("projects/")}>← All projects</a>
+      <div class="badges">
+        <span class={`badge ${p.status === "live" ? "live" : ""}`}>{p.status}</span>
+        <span class="badge">{p.years}</span>
+      </div>
+      <h1>{p.title}</h1>
+      <p class="lede">{p.summary}</p>
+      <div class="actions">
+        {p.url && <a class="btn primary" href={p.url} target="_blank" rel="noopener">Visit site <Icon name="external" /></a>}
+        {p.repo && <a class="btn" href={p.repo} target="_blank" rel="noopener"><Icon name="github" />Source code</a>}
+      </div>
+    </header>
+
+    {p.cover && (
+      <figure class="cover">
+        <Image src={p.cover} alt={p.coverAlt ?? ""} widths={[640, 1080, 1600]} sizes="(min-width: 1080px) 1000px, 100vw" loading="eager" />
+      </figure>
+    )}
+
+    <div class="layout">
+      <div class="prose"><Content /></div>
+      <aside class="facts">
+        {p.role && (<div><h2>Role</h2><p>{p.role}</p></div>)}
+        <div><h2>Timeline</h2><p>{p.years}</p></div>
+        <div>
+          <h2>Stack</h2>
+          <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
+        </div>
+        {p.url && (<div><h2>Live at</h2><p><a href={p.url} target="_blank" rel="noopener">{new URL(p.url).hostname}</a></p></div>)}
+      </aside>
+    </div>
+
+    <nav class="pager" aria-label="More projects">
+      {prev ? <a class="card linked" href={url(`projects/${prev.id}/`)}><span>← Previous</span><strong>{prev.data.title}</strong></a> : <span></span>}
+      {next ? <a class="card linked right" href={url(`projects/${next.id}/`)}><span>Next →</span><strong>{next.data.title}</strong></a> : <span></span>}
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .head { padding: 3.5rem 0 2.5rem; max-width: 46rem; }
+  .back { font-size: .9rem; color: var(--muted); }
+  .back:hover { color: var(--accent); }
+  .badges { display: flex; gap: .5rem; margin: 1.75rem 0 1rem; }
+  h1 { margin: 0; font-size: clamp(2.2rem, 5vw, 3.3rem); letter-spacing: -0.04em; font-weight: 750; }
+  .lede { margin: 1rem 0 0; font-size: 1.15rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+  .cover {
+    margin: 0 0 3.5rem; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow);
+    view-transition-name: project-cover;
+  }
+  .layout { display: grid; gap: 3rem; }
+  @media (min-width: 920px) { .layout { grid-template-columns: 1fr 16rem; gap: 4rem; } }
+  .facts { display: grid; gap: 1.5rem; align-content: start; }
+  @media (min-width: 920px) { .facts { position: sticky; top: 96px; } }
+  .facts h2 { margin: 0 0 .4rem; font-family: var(--mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); font-weight: 500; }
+  .facts p { margin: 0; color: var(--text); }
+  .facts a { border-bottom: 1px solid var(--accent); }
+  .facts a:hover { color: var(--accent); }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 4rem; }
+  .pager a { display: flex; flex-direction: column; gap: .2rem; padding: 1.1rem 1.25rem; }
+  .pager .right { text-align: right; }
+  .pager span { font-size: .8rem; color: var(--faint); }
+  .pager a:hover strong { color: var(--accent); }
+</style>

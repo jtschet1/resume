@@ -1,0 +1,87 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { site } from "../lib/site";
+import { url } from "../lib/util";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string; // absolute or site-relative URL for link previews
+}
+const { title, description = site.description, image } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = image ? new URL(image, Astro.site).href : undefined;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={url("favicon.svg")} type="image/svg+xml" />
+    <meta name="color-scheme" content="dark light" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+    <script is:inline>
+      // Apply the saved theme before first paint so there's no flash.
+      try {
+        var t = localStorage.getItem("theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div class="spotlight" aria-hidden="true"></div>
+    <a class="skip" href="#content">Skip to content</a>
+    <Header />
+    <main id="content">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      // Soft spotlight that follows the cursor (mouse/trackpad only).
+      if (matchMedia("(hover: hover)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const root = document.documentElement;
+        addEventListener("pointermove", (e) => {
+          root.style.setProperty("--x", e.clientX + "px");
+          root.style.setProperty("--y", e.clientY + "px");
+        }, { passive: true });
+      }
+
+      // Theme toggle, remembered across pages and visits.
+      document.querySelector(".theme-toggle")?.addEventListener("click", () => {
+        const root = document.documentElement;
+        const current = root.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        const next = current === "light" ? "dark" : "light";
+        root.dataset.theme = next;
+        try { localStorage.setItem("theme", next); } catch {}
+      });
+
+      // "Copy email" buttons.
+      document.querySelectorAll<HTMLButtonElement>(".copy-email").forEach((btn) => {
+        const label = btn.textContent;
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.email ?? "");
+            btn.textContent = "Copied!";
+          } catch {
+            btn.textContent = btn.dataset.email ?? "";
+          }
+          btn.dataset.copied = "";
+          setTimeout(() => { btn.textContent = label; delete btn.dataset.copied; }, 1800);
+        });
+      });
+    </script>
+  </body>
+</html>

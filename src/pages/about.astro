@@ -1,0 +1,88 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { site, skills } from "../lib/site";
+import { url, yearsOfExperience } from "../lib/util";
+
+const education = (await getCollection("education")).sort((a, b) => b.data.start - a.data.start);
+const years = await yearsOfExperience();
+---
+<Base title="About" description="About Johann Tschetter: background, skills and education.">
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">About</p>
+      <h1>A bit about me</h1>
+    </header>
+
+    <div class="layout">
+      <div class="prose">
+        <p>
+          I'm a software engineer with {years}+ years of experience building <strong>scalable backend systems,
+          data pipelines and cloud-native applications</strong>.
+        </p>
+        <p>
+          At <strong>Dell Technologies</strong> I design Python microservices for ML-driven applications, build agent
+          workflows with LangChain and LangGraph, and write <strong>Model Context Protocol servers</strong> that give AI
+          agents safe, standardized access to internal data and tools. I also spend a lot of time on the less glamorous
+          parts: PostgreSQL tuning, ETL pipelines, and the Docker, Kubernetes and CI/CD setup that gets it all to production.
+        </p>
+        <p>
+          Before Dell I was at <strong>Southwest Research Institute</strong>, working on the real-time traffic management
+          system the Oregon Department of Transportation uses to monitor its roads.
+        </p>
+        <p>
+          Outside work I like shipping small products end to end. The <a href={url("projects/dark-souls-boss-ranker/")}>Dark Souls Boss Ranker</a> is a community ranking site for every FromSoftware boss, running entirely on Cloudflare. <a href={url("projects/wild-west-shootout/")}>Wild West Shootout</a> is a tabletop game I made with a friend, and I built the site that sells it.
+        </p>
+        <div class="links">
+          <a class="btn primary" href={url(site.resumePdf)} target="_blank" rel="noopener"><Icon name="file" />Download résumé</a>
+          <a class="btn" href={site.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" />LinkedIn</a>
+          <a class="btn" href={site.github} target="_blank" rel="noopener"><Icon name="github" />GitHub</a>
+        </div>
+      </div>
+
+      <aside class="side">
+        <section>
+          <h2>Education</h2>
+          {education.map(({ data: e }) => (
+            <div class="edu card">
+              <strong>{e.degree}{e.honors && <span class="honors">, {e.honors}</span>}</strong>
+              <span>{e.school}</span>
+              <span class="when">{e.start} – {e.end ?? "Present"} · {e.location}</span>
+            </div>
+          ))}
+        </section>
+      </aside>
+    </div>
+
+    <section class="section skills-wrap">
+      <div class="section-head"><h2>Skills & tools</h2></div>
+      <div class="skills">
+        {skills.map((g) => (
+          <div class="card group">
+            <h3>{g.group}</h3>
+            <ul class="tags">{g.items.map((s) => <li>{s}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .layout { display: grid; gap: 3rem; }
+  @media (min-width: 920px) { .layout { grid-template-columns: 1fr 20rem; gap: 4rem; } }
+  .prose { font-size: 1.08rem; }
+  .links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+  .links a { border-bottom: 1px solid var(--line); }
+  .side h2 { margin: 0 0 1rem; font-family: var(--mono); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); font-weight: 500; }
+  .edu { display: grid; gap: .15rem; padding: 1.1rem 1.25rem; }
+  .edu strong { font-size: 1rem; }
+  .honors { font-weight: 400; color: var(--muted); }
+  .edu span { font-size: .92rem; }
+  .edu .when { font-family: var(--mono); font-size: .75rem; color: var(--faint); margin-top: .3rem; }
+  .skills-wrap { margin-top: 2rem; }
+  .skills { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+  .group { padding: 1.2rem 1.25rem 1.3rem; }
+  .group h3 { margin: 0 0 .85rem; font-size: 1rem; }
+</style>

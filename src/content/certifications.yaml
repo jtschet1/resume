@@ -1,0 +1,43 @@
+# Newest first is not required: the page sorts by `issued`.
+# Dates are YYYY-MM-DD; only the month and year are shown.
+- id: machine-learning
+  name: Machine Learning Specialization
+  issuer: Stanford Online / DeepLearning.AI
+  started: 2025-08-01
+  issued: 2026-10-01
+  url: https://www.coursera.org/account/accomplishments/specialization/certificate/IL6E169UZRB5
+  courses:
+    - name: "Supervised Machine Learning: Regression and Classification"
+      issued: 2025-08-01
+      url: https://www.coursera.org/account/accomplishments/verify/86MM81S9263T
+    - name: Advanced Learning Algorithms
+      issued: 2026-09-01
+      url: https://www.coursera.org/account/accomplishments/records/EXVEXVWNBY9Q
+    - name: Unsupervised Learning, Recommenders, Reinforcement Learning
+      issued: 2026-10-01
+      url: https://www.coursera.org/account/accomplishments/records/ZR3W3G589WTF
+
+- id: citi-data-specimens
+  name: Data or Specimens Only Research
+  issuer: CITI Program
+  issued: 2026-06-01
+  expires: 2029-06-01
+  url: https://www.citiprogram.org/verify/?w260bbd06-8bc2-462d-b039-841eea3476e5-77520188
+
+- id: claude-code-in-action
+  name: Claude Code in Action
+  issuer: Anthropic
+  issued: 2026-05-03
+  url: https://verify.skilljar.com/c/qtnptakkfkac
+
+- id: intro-agent-skills
+  name: Introduction to Agent Skills
+  issuer: Anthropic
+  issued: 2026-05-02
+  url: https://verify.skilljar.com/c/acsebwwiixen
+
+- id: claude-code-101
+  name: Claude Code 101
+  issuer: Anthropic
+  issued: 2026-05-01
+  url: https://verify.skilljar.com/c/hit3ktyd8mze
