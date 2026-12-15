@@ -30,6 +30,7 @@ const og = p.cover ? await getImage({ src: p.cover, width: 1200, format: "jpg" }
       <p class="lede">{p.summary}</p>
       {p.callout && <p class="callout">{p.callout}</p>}
       <div class="actions">
+        {p.download && <a class="btn primary" href={p.download.url} target="_blank" rel="noopener"><Icon name="download" />Download</a>}
         {p.url && <a class="btn primary" href={p.url} target="_blank" rel="noopener">Visit site <Icon name="external" /></a>}
         {p.repo && <a class="btn" href={p.repo} target="_blank" rel="noopener"><Icon name="github" />Source code</a>}
       </div>
@@ -50,6 +51,7 @@ const og = p.cover ? await getImage({ src: p.cover, width: 1200, format: "jpg" }
           <h2>Stack</h2>
           <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
         </div>
+        {p.download && (<div><h2>Download</h2><p><a href={p.download.url} target="_blank" rel="noopener">{p.download.platforms}</a></p></div>)}
         {p.url && (<div><h2>Live at</h2><p><a href={p.url} target="_blank" rel="noopener">{new URL(p.url).hostname}</a></p></div>)}
       </aside>
     </div>

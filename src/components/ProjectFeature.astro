@@ -46,6 +46,7 @@ const statusClass = p.status === "live" ? "live" : p.status === "in progress" ? 
     </ul>
     <div class="actions">
       <a class="btn primary" href={href}>Read the story <Icon name="arrow-right" /></a>
+      {p.download && <a class="btn" href={p.download.url} target="_blank" rel="noopener"><Icon name="download" />Download</a>}
       {p.url && <a class="btn" href={p.url} target="_blank" rel="noopener">Visit site <Icon name="external" /></a>}
       {p.repo && <a class="btn" href={p.repo} target="_blank" rel="noopener"><Icon name="github" />Source</a>}
     </div>

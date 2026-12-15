@@ -1,5 +1,5 @@
 ---
-interface Props { name: "github" | "linkedin" | "mail" | "sun" | "moon" | "file" | "external" | "arrow-right"; }
+interface Props { name: "github" | "linkedin" | "mail" | "sun" | "moon" | "file" | "external" | "arrow-right" | "download"; }
 const { name } = Astro.props;
 ---
 {name === "github" && (
@@ -22,6 +22,9 @@ const { name } = Astro.props;
 )}
 {name === "external" && (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+)}
+{name === "download" && (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7 10l5 5 5-5M4.5 19.5h15"/></svg>
 )}
 {name === "arrow-right" && (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>

@@ -32,6 +32,8 @@ const projects = defineCollection({
       callout: z.string().optional(), // a short highlighted note, e.g. "Coming to Steam · January 2027"
       url: z.string().optional(),
       repo: z.string().optional(),
+      // where to get an app, and for what: { url, platforms: "Windows, Mac and Linux" }
+      download: z.object({ url: z.string(), platforms: z.string() }).optional(),
       highlights: z.array(z.string()).default([]), // 2-4 short points shown in the showcase
       tags: z.array(z.string()).default([]),
       cover: image().optional(),
