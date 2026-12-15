@@ -6,6 +6,10 @@ role: Solo project
 status: live
 url: https://darksoulsbossranker.com
 repo: https://github.com/jtschet1/DarkSoulsBossRanker
+highlights:
+  - "280 bosses across nine games, ranked three different ways"
+  - "FastAPI and a SvelteKit app served by one Cloudflare Worker, with D1 for data"
+  - "Every push type-checks, migrates the database and deploys"
 tags: [Python, FastAPI, Cloudflare Workers, D1 / SQLite, SvelteKit, GitHub Actions]
 cover: ../../assets/projects/dark-souls-boss-ranker.jpg
 coverAlt: The Boss Ranker tier list page, with empty S+ to D tiers on the left and a grid of unranked Demon's Souls bosses on the right.

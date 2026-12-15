@@ -29,8 +29,10 @@ const projects = defineCollection({
       years: z.string(), // e.g. "2024 – present"
       role: z.string().optional(), // e.g. "Solo project", "Built with a friend"
       status: z.enum(["live", "in progress", "archived"]).default("live"),
+      callout: z.string().optional(), // a short highlighted note, e.g. "Coming to Steam · January 2027"
       url: z.string().optional(),
       repo: z.string().optional(),
+      highlights: z.array(z.string()).default([]), // 2-4 short points shown in the showcase
       tags: z.array(z.string()).default([]),
       cover: image().optional(),
       coverAlt: z.string().optional(),

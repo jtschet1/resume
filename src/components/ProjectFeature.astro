@@ -1,0 +1,114 @@
+---
+// One project, full width: a large cover beside its story. Used one after another so each
+// project gets the reader's full attention, alternating sides down the page.
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import Icon from "./Icon.astro";
+import { url } from "../lib/util";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  index: number; // 0-based position, shown as 01, 02…
+  total: number;
+  headingLevel?: "h2" | "h3";
+}
+const { project, index, total, headingLevel: H = "h3" } = Astro.props;
+const p = project.data;
+const href = url(`projects/${project.id}/`);
+const flip = index % 2 === 1;
+const pad = (n: number) => String(n).padStart(2, "0");
+const statusClass = p.status === "live" ? "live" : p.status === "in progress" ? "wip" : "";
+---
+<article class:list={["feature", { flip }]} aria-labelledby={`f-${project.id}`}>
+  <a class="cover" href={href} tabindex="-1" aria-hidden="true">
+    {p.cover && (
+      <Image src={p.cover} alt="" widths={[640, 960, 1280, 1600]} sizes="(min-width: 1080px) 600px, 100vw" />
+    )}
+  </a>
+
+  <div class="story">
+    <p class="count"><span>{pad(index + 1)}</span> / {pad(total)}</p>
+    <div class="meta">
+      <span class={`badge ${statusClass}`}>{p.status}</span>
+      <span>{p.years}</span>
+      {p.role && <span class="role">{p.role}</span>}
+    </div>
+    <H id={`f-${project.id}`} class="title"><a href={href}>{p.title}</a></H>
+    {p.callout && <p class="callout">{p.callout}</p>}
+    <p class="summary">{p.summary}</p>
+    {p.highlights.length > 0 && (
+      <ul class="highlights">
+        {p.highlights.map((h) => <li>{h}</li>)}
+      </ul>
+    )}
+    <ul class="tags" aria-label="Technologies">
+      {p.tags.map((t) => <li>{t}</li>)}
+    </ul>
+    <div class="actions">
+      <a class="btn primary" href={href}>Read the story <Icon name="arrow-right" /></a>
+      {p.url && <a class="btn" href={p.url} target="_blank" rel="noopener">Visit site <Icon name="external" /></a>}
+      {p.repo && <a class="btn" href={p.repo} target="_blank" rel="noopener"><Icon name="github" />Source</a>}
+    </div>
+  </div>
+</article>
+
+<style>
+  .feature {
+    display: grid; gap: 2rem; align-items: center;
+    padding: 3.5rem 0; border-top: 1px solid var(--line);
+  }
+  .feature:first-child { border-top: 0; padding-top: 1rem; }
+  @media (min-width: 960px) {
+    .feature { grid-template-columns: 1.15fr 1fr; gap: 4rem; padding: 5rem 0; min-height: min(78vh, 680px); }
+    .feature.flip .cover { order: 2; }
+  }
+
+  .cover {
+    display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 16px;
+    border: 1px solid var(--line); background: var(--bg-sunk); box-shadow: var(--shadow);
+  }
+  .cover :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+  .feature:hover .cover :global(img) { transform: scale(1.025); }
+
+  .count { margin: 0 0 1rem; font-family: var(--mono); font-size: .8rem; letter-spacing: .1em; color: var(--faint); }
+  .count span { color: var(--accent); font-weight: 600; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; font-family: var(--mono); font-size: .75rem; color: var(--faint); }
+  .meta .role { font-family: var(--sans); font-size: .85rem; }
+  .title { margin: .9rem 0 0; font-size: clamp(1.9rem, 3.6vw, 2.6rem); letter-spacing: -0.035em; font-weight: 750; line-height: 1.08; }
+  .title a { transition: color .15s; }
+  .title a:hover { color: var(--accent); }
+  .callout {
+    display: inline-block; margin: 1rem 0 0; padding: .35rem .75rem; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: .88rem;
+  }
+  .summary { margin: 1rem 0 0; font-size: 1.08rem; color: var(--muted); max-width: 34rem; }
+  .highlights { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; gap: .55rem; }
+  .highlights li { position: relative; padding-left: 1.6rem; color: var(--text); font-size: .98rem; }
+  .highlights li::before {
+    content: ""; position: absolute; left: 0; top: .55em; width: .8rem; height: 2px; background: var(--accent); border-radius: 2px;
+  }
+  .tags { margin-top: 1.4rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.75rem; }
+
+  /* Reveal each project as it scrolls into view (only when JS has opted in and motion is welcome). */
+  :global(.reveal) .feature .cover,
+  :global(.reveal) .feature .story { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+  :global(.reveal) .feature .story { transition-delay: .08s; }
+  :global(.reveal) .feature.in .cover,
+  :global(.reveal) .feature.in .story { opacity: 1; transform: none; }
+</style>
+
+<script>
+  // Fade each project in as it arrives. Without JS, or with reduced motion, everything just shows.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    const items = document.querySelectorAll(".feature");
+    if (items.length) {
+      document.documentElement.classList.add("reveal");
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }),
+        { rootMargin: "0px 0px -12% 0px", threshold: 0.12 },
+      );
+      items.forEach((el) => io.observe(el));
+    }
+  }
+</script>

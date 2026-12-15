@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import ProjectCard from "../components/ProjectCard.astro";
+import ProjectFeature from "../components/ProjectFeature.astro";
 import CertList from "../components/CertList.astro";
 import Icon from "../components/Icon.astro";
 import { site } from "../lib/site";
@@ -12,10 +12,12 @@ const featured = projects.filter((p) => p.data.featured);
 const certs = await getCerts();
 const years = await yearsOfExperience();
 const current = jobs.find((j) => !j.data.end) ?? jobs[0];
+const building = projects.find((p) => p.data.status === "in progress");
+const upcoming = projects.find((p) => p.data.callout && p.data.status !== "in progress");
 
 const stats = [
   { value: `${years}+`, label: "years shipping software" },
-  { value: `${projects.filter((p) => p.data.status === "live").length}`, label: "side projects live" },
+  { value: `${projects.length}`, label: "side projects" },
   { value: `${certs.length}`, label: "certifications" },
 ];
 ---
@@ -41,7 +43,8 @@ const stats = [
       <dl>
         <div><dt>Working at</dt><dd>{current.data.company}, as {current.data.role}</dd></div>
         <div><dt>Building</dt><dd>MCP servers and LangGraph agent workflows</dd></div>
-        <div><dt>Side project</dt><dd><a href={url(`projects/${featured[0].id}/`)}>{featured[0].data.title}</a></dd></div>
+        {building && <div><dt>Side project</dt><dd><a href={url(`projects/${building.id}/`)}>{building.data.title}</a>, in progress</dd></div>}
+        {upcoming && <div><dt>Coming up</dt><dd><a href={url(`projects/${upcoming.id}/`)}>{upcoming.data.title}</a>: {upcoming.data.callout}</dd></div>}
         <div><dt>Latest cert</dt><dd>{certs[0].data.name}</dd></div>
       </dl>
     </aside>
@@ -55,11 +58,11 @@ const stats = [
 
   <section class="section container">
     <div class="section-head">
-      <h2>Featured projects</h2>
+      <h2>Selected projects</h2>
       <a class="more" href={url("projects/")}>All projects <span class="arrow">→</span></a>
     </div>
-    <div class="grid">
-      {featured.map((p) => <ProjectCard project={p} />)}
+    <div class="features">
+      {featured.map((p, i) => <ProjectFeature project={p} index={i} total={featured.length} />)}
     </div>
   </section>
 
@@ -129,8 +132,6 @@ const stats = [
   .stats strong { font-size: clamp(1.6rem, 4vw, 2.2rem); letter-spacing: -0.03em; line-height: 1.1; }
   .stats span { font-size: .85rem; }
 
-  .grid { display: grid; gap: 1.25rem; }
-  @media (min-width: 760px) { .grid { grid-template-columns: repeat(2, 1fr); } }
 
   .split { display: grid; gap: 3rem; }
   @media (min-width: 920px) { .split { grid-template-columns: 1fr 1fr; } }

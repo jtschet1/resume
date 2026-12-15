@@ -23,11 +23,12 @@ const og = p.cover ? await getImage({ src: p.cover, width: 1200, format: "jpg" }
     <header class="head">
       <a class="back" href={url("projects/")}>← All projects</a>
       <div class="badges">
-        <span class={`badge ${p.status === "live" ? "live" : ""}`}>{p.status}</span>
+        <span class={`badge ${p.status === "live" ? "live" : p.status === "in progress" ? "wip" : ""}`}>{p.status}</span>
         <span class="badge">{p.years}</span>
       </div>
       <h1>{p.title}</h1>
       <p class="lede">{p.summary}</p>
+      {p.callout && <p class="callout">{p.callout}</p>}
       <div class="actions">
         {p.url && <a class="btn primary" href={p.url} target="_blank" rel="noopener">Visit site <Icon name="external" /></a>}
         {p.repo && <a class="btn" href={p.repo} target="_blank" rel="noopener"><Icon name="github" />Source code</a>}
@@ -67,6 +68,10 @@ const og = p.cover ? await getImage({ src: p.cover, width: 1200, format: "jpg" }
   .badges { display: flex; gap: .5rem; margin: 1.75rem 0 1rem; }
   h1 { margin: 0; font-size: clamp(2.2rem, 5vw, 3.3rem); letter-spacing: -0.04em; font-weight: 750; }
   .lede { margin: 1rem 0 0; font-size: 1.15rem; }
+  .callout {
+    display: inline-block; margin: 1.25rem 0 0; padding: .5rem .9rem; border-radius: 10px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: .95rem;
+  }
   .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
   .cover {
     margin: 0 0 3.5rem; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow);

@@ -98,6 +98,7 @@ strong { color: var(--text); font-weight: 600; }
   padding: .25rem .55rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap;
 }
 .badge.live { border-color: color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent); }
+.badge.wip { border-style: dashed; border-color: var(--faint); color: var(--text); }
 .badge.live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px var(--accent-soft); }
 
 .btn {
