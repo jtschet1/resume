@@ -1,21 +1,62 @@
 ---
 import Base from "../layouts/Base.astro";
-import CertList from "../components/CertList.astro";
-import { getCerts } from "../lib/util";
+import Kinetic from "../components/Kinetic.astro";
+import CertBadge from "../components/CertBadge.astro";
+import { getCerts, monthYear } from "../lib/util";
 
 const certs = await getCerts();
+const [lead, ...rest] = [...certs].sort((a, b) => b.data.courses.length - a.data.courses.length);
 ---
 <Base title="Certifications" description="Certifications in machine learning, Claude Code and agent skills.">
   <div class="container">
     <header class="page-head">
-      <p class="eyebrow">Certifications</p>
-      <h1>Always learning</h1>
-      <p class="lede">Courses and certifications I've completed. Each one links to its credential so you can verify it.</p>
+      <p class="eyebrow enter" style="--d:0s">Certifications</p>
+      <Kinetic text="Always learning" accent={["learning"]} delay={0.1} />
+      <p class="lede enter" style="--d:.5s"><span class="big-num inline" data-count={certs.length}>{certs.length}</span> certifications. Click any badge to verify it.</p>
     </header>
-    <div class="list"><CertList certs={certs} /></div>
+
+    <section class="lead" aria-label={lead.data.name}>
+      <CertBadge cert={lead} size="lg" />
+      <div class="path">
+        <p class="eyebrow" data-reveal>{lead.data.courses.length}-course specialization · {lead.data.started && monthYear(lead.data.started)} – {monthYear(lead.data.issued)}</p>
+        <ol class="stops">
+          {lead.data.courses.map((c, i) => (
+            <li data-reveal="right" style={`--i:${i + 1}`}>
+              <span class="n">{i + 1}</span>
+              <span class="body">
+                {c.url ? <a href={c.url} target="_blank" rel="noopener">{c.name} <span aria-hidden="true">↗</span></a> : c.name}
+                <span class="date">{monthYear(c.issued)}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="wall" aria-label="More certifications">
+      {rest.map((c, i) => <CertBadge cert={c} index={i} />)}
+    </section>
   </div>
 </Base>
 
 <style>
-  .list { max-width: 52rem; }
+  .lede .inline { font-size: 1.8em; vertical-align: -0.12em; margin-right: .15em; color: var(--accent); }
+  .lead {
+    display: grid; gap: 2rem; align-items: center; padding: 2rem; border-radius: 28px;
+    background: radial-gradient(120% 90% at 0% 0%, var(--accent-soft), transparent 60%), var(--bg-raised); border: 1px solid var(--line);
+  }
+  @media (min-width: 900px) { .lead { grid-template-columns: auto 1fr; gap: 3.5rem; padding: 2.5rem 3rem; } }
+  .stops { list-style: none; margin: 1.25rem 0 0; padding: 0; position: relative; display: grid; gap: 1rem; }
+  .stops::before { content: ""; position: absolute; left: 21px; top: 22px; bottom: 22px; width: 2px; background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 30%, transparent)); }
+  .stops li { position: relative; display: flex; gap: 1.1rem; align-items: center; }
+  .n {
+    flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; position: relative;
+    background: var(--accent); color: var(--accent-ink); font-family: var(--display); font-weight: 750; font-size: 1.2rem;
+    box-shadow: 0 0 0 6px var(--bg-raised);
+  }
+  .body { display: grid; gap: .1rem; }
+  .body a, .body { font-family: var(--display); font-weight: 650; font-size: clamp(1.05rem, 2vw, 1.3rem); letter-spacing: -0.02em; color: var(--text); line-height: 1.25; }
+  .body a:hover { color: var(--accent); }
+  .date { font-family: var(--mono); font-size: .75rem; font-weight: 400; letter-spacing: 0; color: var(--faint); }
+  .wall { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 3rem; }
 </style>

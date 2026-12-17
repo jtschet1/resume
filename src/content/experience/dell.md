@@ -5,6 +5,13 @@ companyUrl: https://www.dell.com
 location: Round Rock, TX
 start: 2023-01-01
 summary: Python microservices, MCP servers and agent workflows for ML-driven enterprise applications.
+highlights:
+  - { icon: plug, label: "MCP servers" }
+  - { icon: agent, label: "Agent workflows" }
+  - { icon: server, label: "FastAPI services" }
+  - { icon: database, label: "Postgres tuning" }
+  - { icon: pipeline, label: "ETL pipelines" }
+  - { icon: cube, label: "Kubernetes & Helm" }
 tags: [Python, FastAPI, MCP, LangGraph, LangChain, PostgreSQL, Docker, Kubernetes, Helm, GitLab CI]
 ---
 

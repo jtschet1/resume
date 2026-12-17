@@ -1,0 +1,204 @@
+---
+// The home page's signature animation: an AI agent answering a question by calling tools
+// through MCP servers. A question types itself in, packets fly from the agent to each tool and
+// back, every call is logged with its time, then the answer types out. It loops through a few
+// made-up scenarios, pauses while off screen, and is a still picture with reduced motion.
+
+const tools = ["postgres", "gitlab", "kubernetes", "jira", "docs"];
+const cx = 240, cy = 148, rx = 172, ry = 100;
+const nodes = tools.map((name, i) => {
+  const a = (-90 + i * 72) * (Math.PI / 180);
+  const x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a);
+  const w = name.length * 8.1 + 30;
+  return { name, x, y, w };
+});
+
+// Example conversations (illustrative, not real systems).
+const scenarios = [
+  {
+    ask: "Why did last night's ETL job fail?",
+    calls: [["postgres", "query(job_runs)", 41], ["gitlab", "pipeline_logs(#4812)", 128], ["kubernetes", "pod_events(etl)", 76]],
+    answer: "A schema change dropped orders.region at 02:14. I drafted the migration fix.",
+  },
+  {
+    ask: "What's blocking the search team?",
+    calls: [["jira", "search(team=search)", 93], ["docs", "lookup(runbook)", 54]],
+    answer: "3 of 14 tickets are blocked. The top one needs a database index.",
+  },
+  {
+    ask: "Is the staging deploy healthy?",
+    calls: [["kubernetes", "rollout_status(api)", 67], ["gitlab", "pipeline(main)", 112], ["postgres", "migrations()", 38]],
+    answer: "All 6 pods are ready and migrations are applied. Good to promote.",
+  },
+] as const;
+const first = scenarios[0];
+---
+<figure class="trace card" aria-label="Animation: an AI agent answers a question by calling tools such as Postgres, GitLab and Kubernetes through MCP servers.">
+  <div class="bar" aria-hidden="true">
+    <i></i><i></i><i></i>
+    <span class="name">agent.trace</span>
+    <span class="live"><b></b>live</span>
+  </div>
+
+  <svg class="graph" viewBox="0 0 480 300" aria-hidden="true">
+    <defs>
+      <radialGradient id="agentFill" cx="35%" cy="30%" r="80%">
+        <stop offset="0" style="stop-color: var(--agent-hi)" />
+        <stop offset="1" style="stop-color: var(--accent)" />
+      </radialGradient>
+    </defs>
+    <text class="ring-label" x={cx} y="292" text-anchor="middle">MCP SERVERS</text>
+    {nodes.map((n) => <line class="edge" data-tool={n.name} x1={cx} y1={cy} x2={n.x} y2={n.y} />)}
+    <circle class="pulse" cx={cx} cy={cy} r="38" />
+    <circle class="pulse two" cx={cx} cy={cy} r="38" />
+    <g class="agent">
+      <circle cx={cx} cy={cy} r="38" fill="url(#agentFill)" />
+      <text x={cx} y={cy + 5} text-anchor="middle">agent</text>
+    </g>
+    {nodes.map((n) => (
+      <g class="tool" data-tool={n.name} data-x={n.x} data-y={n.y}>
+        <rect x={n.x - n.w / 2} y={n.y - 15} width={n.w} height="30" rx="15" />
+        <circle class="dot" cx={n.x - n.w / 2 + 14} cy={n.y} r="3.5" />
+        <text x={n.x - n.w / 2 + 24} y={n.y + 4.5}>{n.name}</text>
+      </g>
+    ))}
+    <circle class="packet" r="5" cx={cx} cy={cy} />
+  </svg>
+
+  <ol class="log" aria-hidden="true">
+    <li class="ask"><span class="who">you</span><span class="txt">{first.ask}</span></li>
+    {first.calls.map(([tool, fn, ms]) => (
+      <li class="call done"><span class="who">→</span><span class="txt">{tool}.{fn}</span><span class="ms">✓ {ms} ms</span></li>
+    ))}
+    <li class="answer"><span class="who">agent</span><span class="txt">{first.answer}</span></li>
+  </ol>
+</figure>
+
+<script define:vars={{ scenarios, cx, cy }}>
+  const root = document.currentScript?.previousElementSibling ?? document.querySelector(".trace");
+  if (root && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const svg = root.querySelector(".graph");
+    const log = root.querySelector(".log");
+    const packet = root.querySelector(".packet");
+    const agent = root.querySelector(".agent");
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    // Run only while the figure is on screen and the tab is visible.
+    let onScreen = false;
+    let wake = null;
+    const resume = () => { if (onScreen && !document.hidden && wake) { wake(); wake = null; } };
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; resume(); }).observe(root);
+    document.addEventListener("visibilitychange", resume);
+    const gate = () => (onScreen && !document.hidden ? Promise.resolve() : new Promise((r) => (wake = r)));
+
+    const line = (cls, who) => {
+      const li = document.createElement("li");
+      li.className = cls;
+      li.innerHTML = `<span class="who">${who}</span><span class="txt"></span>`;
+      log.append(li);
+      while (log.children.length > 6) log.firstElementChild.remove();
+      return li;
+    };
+    const type = async (el, text, speed) => {
+      el.classList.add("typing");
+      for (let i = 1; i <= text.length; i++) {
+        el.textContent = text.slice(0, i);
+        await sleep(speed + Math.random() * speed);
+      }
+      el.classList.remove("typing");
+    };
+    const fly = (x1, y1, x2, y2, ms) => new Promise((done) => {
+      const t0 = performance.now();
+      packet.classList.add("on");
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / ms);
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        packet.setAttribute("cx", x1 + (x2 - x1) * e);
+        packet.setAttribute("cy", y1 + (y2 - y1) * e);
+        if (k < 1) requestAnimationFrame(step); else { packet.classList.remove("on"); done(); }
+      };
+      requestAnimationFrame(step);
+    });
+
+    const run = async (s) => {
+      log.replaceChildren();
+      await gate();
+      await type(line("ask", "you").querySelector(".txt"), s.ask, 28);
+      agent.classList.add("thinking");
+      await sleep(500);
+      for (const [tool, fn, ms] of s.calls) {
+        await gate();
+        const node = svg.querySelector(`.tool[data-tool="${tool}"]`);
+        const edge = svg.querySelector(`.edge[data-tool="${tool}"]`);
+        const x = Number(node.dataset.x), y = Number(node.dataset.y);
+        const li = line("call", "→");
+        li.querySelector(".txt").textContent = `${tool}.${fn}`;
+        edge.classList.add("active");
+        await fly(cx, cy, x, y, 520);
+        node.classList.add("hit");
+        await sleep(240 + ms * 2);
+        await fly(x, y, cx, cy, 520);
+        node.classList.remove("hit");
+        edge.classList.remove("active");
+        li.classList.add("done");
+        li.insertAdjacentHTML("beforeend", `<span class="ms">✓ ${ms} ms</span>`);
+        await sleep(160);
+      }
+      agent.classList.remove("thinking");
+      await type(line("answer", "agent").querySelector(".txt"), s.answer, 18);
+      await sleep(3200);
+    };
+
+    (async () => {
+      await sleep(900); // let the headline land first
+      for (let i = 0; ; i = (i + 1) % scenarios.length) await run(scenarios[i]);
+    })();
+  }
+</script>
+
+<style>
+  .trace { margin: 0; overflow: hidden; box-shadow: var(--shadow); --agent-hi: color-mix(in srgb, var(--accent) 40%, #fff); }
+  .bar { display: flex; align-items: center; gap: .4rem; padding: .7rem 1rem; border-bottom: 1px solid var(--line); background: var(--bg-sunk); }
+  .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .name { margin-left: .5rem; font-family: var(--mono); font-size: .75rem; color: var(--faint); }
+  .live { margin-left: auto; display: inline-flex; align-items: center; gap: .4rem; font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+  .live b { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: blink 1.6s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+
+  .graph { display: block; width: 100%; height: auto; padding: .5rem .75rem 0; overflow: visible; }
+  .ring-label { font-family: var(--mono); font-size: 10px; letter-spacing: .2em; fill: var(--faint); }
+  .edge { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 3 5; transition: stroke .25s; }
+  .edge.active { stroke: var(--accent); stroke-dasharray: 6 6; animation: flow .6s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -12; } }
+  .agent text { font-family: var(--mono); font-size: 14px; font-weight: 600; fill: var(--accent-ink); }
+  .agent { transform-origin: 240px 148px; transition: transform .3s; }
+  .agent.thinking { animation: think 1s ease-in-out infinite; }
+  @keyframes think { 50% { transform: scale(1.07); } }
+  .pulse { fill: none; stroke: var(--accent); stroke-width: 1.5; transform-origin: 240px 148px; animation: ping 2.8s cubic-bezier(.2, .6, .3, 1) infinite; opacity: 0; }
+  .pulse.two { animation-delay: 1.4s; }
+  @keyframes ping { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(2.1); opacity: 0; } }
+  .tool rect { fill: var(--bg-raised); stroke: var(--line); stroke-width: 1.5; transition: fill .2s, stroke .2s; }
+  .tool text { font-family: var(--mono); font-size: 13px; fill: var(--text); }
+  .tool .dot { fill: var(--faint); transition: fill .2s; }
+  .tool.hit rect { fill: var(--accent-soft); stroke: var(--accent); }
+  .tool.hit .dot { fill: var(--accent); }
+  .packet { fill: var(--accent); opacity: 0; filter: drop-shadow(0 0 6px var(--accent)); }
+  .packet.on { opacity: 1; }
+
+  .log {
+    list-style: none; margin: 0; padding: .9rem 1.1rem 1.1rem; min-height: 11.2rem;
+    border-top: 1px dashed var(--line); font-family: var(--mono); font-size: .78rem; line-height: 1.5;
+    display: flex; flex-direction: column; justify-content: flex-end; gap: .3rem;
+  }
+  .log :global(li) { display: flex; gap: .6rem; align-items: baseline; animation: enter .35s ease both; }
+  .log :global(.who) { flex: none; width: 2.8rem; color: var(--faint); }
+  .log :global(.txt) { color: var(--muted); min-width: 0; }
+  .log :global(.ask .txt) { color: var(--text); font-weight: 600; }
+  .log :global(.answer .who) { color: var(--accent); }
+  .log :global(.answer .txt) { color: var(--text); }
+  .log :global(.call .who) { color: var(--accent); }
+  .log :global(.ms) { margin-left: auto; flex: none; color: var(--accent); }
+  .log :global(.call .txt) { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log :global(.call:not(.done) .txt)::after { content: " …"; }
+  .log :global(.typing)::after { content: "▍"; color: var(--accent); animation: blink .8s step-end infinite; }
+</style>

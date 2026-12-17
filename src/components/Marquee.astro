@@ -1,0 +1,25 @@
+---
+// An endless ticker of short items. The list is drawn twice so it loops seamlessly;
+// the copy is hidden from screen readers.
+interface Props { items: string[]; reverse?: boolean; speed?: number; class?: string; }
+const { items, reverse = false, speed = 40, class: cls } = Astro.props;
+---
+<div class:list={["marquee", { reverse }, cls]} style={`--speed:${speed}s`}>
+  <div class="marquee-track">
+    {[0, 1].map((copy) => (
+      <ul class="marquee-list" aria-hidden={copy === 1 ? "true" : undefined}>
+        {items.map((it) => <li>{it}</li>)}
+      </ul>
+    ))}
+  </div>
+</div>
+
+<style>
+  .marquee-list { display: flex; list-style: none; margin: 0; padding: 0; }
+  .marquee-list li {
+    display: flex; align-items: center; white-space: nowrap; padding: 0 1.6rem;
+    font-family: var(--display); font-weight: 650; font-size: clamp(1.5rem, 3.4vw, 2.6rem); letter-spacing: -0.03em; color: var(--text);
+  }
+  .marquee-list li::after { content: "✦"; margin-left: 3.2rem; font-size: .5em; color: var(--accent); }
+  .reverse .marquee-list li { color: transparent; -webkit-text-stroke: 1.2px color-mix(in srgb, var(--text) 55%, transparent); }
+</style>

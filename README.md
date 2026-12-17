@@ -20,9 +20,9 @@ Almost everything lives in `src/content/`. Edit a file, and the pages update.
 
 | What | Where | Notes |
 |---|---|---|
-| A job | `src/content/experience/<name>.md` | Front matter holds role, company, dates and tags; the body is the bullet list. Leave out `end` for a current role. |
+| A job | `src/content/experience/<name>.md` | Front matter holds role, company, dates, tags and `highlights` (icon tiles for the Experience page: `{ icon, label }`); the body is the bullet list, shown on the job's own page at `/experience/<name>/`. Leave out `end` for a current role. |
 | A project | `src/content/projects/<name>.md` | Gets its own page at `/projects/<name>/`. The body is the write-up. Put the cover image in `src/assets/projects/`. Set `featured: true` to show it on the home page. |
-| A certification | `src/content/certifications.yaml` | Sorted newest first by `issued`. `courses` is optional. |
+| A certification | `src/content/certifications.yaml` | Sorted newest first by `issued`. `courses` is optional; `icon` picks the symbol in the badge's center. |
 | Education | `src/content/education.yaml` | |
 | Name, links, skills, tagline | `src/lib/site.ts` | |
 | The résumé PDF | `public/JohannTschetterResume.pdf` | Replace the file and keep the name. |

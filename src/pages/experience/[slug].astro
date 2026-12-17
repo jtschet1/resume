@@ -1,0 +1,64 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Kinetic from "../../components/Kinetic.astro";
+import Icon from "../../components/Icon.astro";
+import { url, getJobs, range, duration } from "../../lib/util";
+
+export async function getStaticPaths() {
+  const jobs = await getJobs();
+  return jobs.map((job, i) => ({ params: { slug: job.id }, props: { job, other: jobs[(i + 1) % jobs.length] } }));
+}
+const { job, other } = Astro.props;
+const j = job.data;
+const { Content } = await render(job);
+---
+<Base title={`${j.role} at ${j.company}`} description={`${j.role} at ${j.company}: ${j.summary}`}>
+  <div class="container">
+    <header class="page-head">
+      <a class="back enter" style="--d:0s" href={url("experience/")}>← All experience</a>
+      <p class="eyebrow enter" style="--d:.05s">{j.role}</p>
+      <Kinetic text={j.company} delay={0.1} />
+      <p class="meta enter" style="--d:.5s">{range(j.start, j.end)} · {duration(j.start, j.end)} · {j.location}</p>
+      <ul class="chips enter" style="--d:.65s">
+        {j.highlights.map((h) => <li><Icon name={h.icon} />{h.label}</li>)}
+      </ul>
+    </header>
+
+    <div class="layout">
+      <div class="prose" data-reveal><Content /></div>
+      <aside data-reveal style="--i:1">
+        <h2>Stack</h2>
+        <ul class="tags">{j.tags.map((t) => <li>{t}</li>)}</ul>
+        {j.companyUrl && <><h2>Company</h2><p><a href={j.companyUrl} target="_blank" rel="noopener">{new URL(j.companyUrl).hostname.replace(/^www\./, "")} ↗</a></p></>}
+      </aside>
+    </div>
+
+    {other.id !== job.id && (
+      <a class="next" href={url(`experience/${other.id}/`)} data-reveal>
+        <span>Next</span><strong>{other.data.company}</strong><span class="arrow" aria-hidden="true">→</span>
+      </a>
+    )}
+  </div>
+</Base>
+
+<style>
+  .back { display: inline-block; margin-bottom: 1.75rem; font-size: .9rem; color: var(--muted); }
+  .back:hover { color: var(--accent); }
+  .meta { margin: 1.1rem 0 0; font-family: var(--mono); font-size: .85rem; color: var(--faint); }
+  .chips { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.75rem 0 0; padding: 0; }
+  .chips li { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem .85rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: .92rem; }
+  .chips :global(svg) { width: 18px; height: 18px; }
+  .layout { display: grid; gap: 3rem; padding-top: 1rem; }
+  @media (min-width: 920px) { .layout { grid-template-columns: 1fr 16rem; gap: 4rem; } }
+  .prose { font-size: 1.08rem; }
+  aside h2 { margin: 0 0 .8rem; font-family: var(--mono); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); font-weight: 500; }
+  aside p { margin: 0 0 2rem; }
+  aside .tags { margin-bottom: 2rem; }
+  aside a { color: var(--text); border-bottom: 1px solid var(--accent); }
+  .next { display: flex; align-items: baseline; gap: 1rem; margin-top: 4rem; padding: 2rem 0; border-top: 1px solid var(--line); }
+  .next span { font-family: var(--mono); font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: var(--faint); }
+  .next strong { font-family: var(--display); font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -0.04em; line-height: 1; }
+  .next .arrow { font-size: 2rem; color: var(--accent); }
+  .next:hover strong { color: var(--accent); }
+</style>

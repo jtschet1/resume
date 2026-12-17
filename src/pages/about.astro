@@ -1,88 +1,207 @@
 ---
 import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
+import Kinetic from "../components/Kinetic.astro";
 import Icon from "../components/Icon.astro";
 import { site, skills } from "../lib/site";
-import { url, yearsOfExperience } from "../lib/util";
+import { url, getJobs, getProjects, yearsOfExperience } from "../lib/util";
 
 const education = (await getCollection("education")).sort((a, b) => b.data.start - a.data.start);
 const years = await yearsOfExperience();
+const jobs = await getJobs();
+const current = jobs.find((j) => !j.data.end) ?? jobs[0];
+const projects = await getProjects();
+const ring = "BACKEND · AI AGENTS · GAMES · SIDE PROJECTS · ";
+const stars = Array.from({ length: 28 }, (_, i) => ({
+  x: (i * 37.3) % 100, y: (i * 61.7) % 100, s: 1 + ((i * 7) % 3), d: (i * 0.37) % 4,
+}));
 ---
 <Base title="About" description="About Johann Tschetter: background, skills and education.">
   <div class="container">
-    <header class="page-head">
-      <p class="eyebrow">About</p>
-      <h1>A bit about me</h1>
+    <header class="hello">
+      <div>
+        <p class="eyebrow enter" style="--d:0s">About</p>
+        <Kinetic text="Hi, I'm Johann." accent={["Johann"]} delay={0.1} />
+        <p class="lede enter" style="--d:.55s">Software engineer. {years}+ years in production. I like owning things end to end, from the database to the deploy.</p>
+      </div>
+      <div class="mono-badge enter" style="--d:.3s" aria-hidden="true">
+        <svg viewBox="0 0 200 200">
+          <defs><path id="about-ring" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0" /></defs>
+          <g class="spin"><text textLength="512" lengthAdjust="spacing"><textPath href="#about-ring">{ring}</textPath></text></g>
+        </svg>
+        <span class="jt">JT</span>
+      </div>
     </header>
 
-    <div class="layout">
-      <div class="prose">
-        <p>
-          I'm a software engineer with {years}+ years of experience building <strong>scalable backend systems,
-          data pipelines and cloud-native applications</strong>.
-        </p>
-        <p>
-          At <strong>Dell Technologies</strong> I design Python microservices for ML-driven applications, build agent
-          workflows with LangChain and LangGraph, and write <strong>Model Context Protocol servers</strong> that give AI
-          agents safe, standardized access to internal data and tools. I also spend a lot of time on the less glamorous
-          parts: PostgreSQL tuning, ETL pipelines, and the Docker, Kubernetes and CI/CD setup that gets it all to production.
-        </p>
-        <p>
-          Before Dell I was at <strong>Southwest Research Institute</strong>, working on the real-time traffic management
-          system the Oregon Department of Transportation uses to monitor its roads.
-        </p>
-        <p>
-          Outside work I like shipping things end to end. <a href={url("projects/glimpse/")}>Glimpse</a> is a voice assistant that sees your screen and points at things, with the AI of your choice. <a href={url("projects/dark-souls-boss-ranker/")}>Dark Souls Boss Ranker</a> is a community ranking site running entirely on Cloudflare. <a href={url("projects/wild-west-shootout/")}>Wild West Shootout</a> is a party game I made with a friend, coming to Steam in January 2027, and I'm also building an <a href={url("projects/tactics-rpg/")}>untitled tactics RPG</a> in Unity.
-        </p>
-        <div class="links">
-          <a class="btn primary" href={url(site.resumePdf)} target="_blank" rel="noopener"><Icon name="file" />Download résumé</a>
-          <a class="btn" href={site.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" />LinkedIn</a>
-          <a class="btn" href={site.github} target="_blank" rel="noopener"><Icon name="github" />GitHub</a>
-        </div>
-      </div>
-
-      <aside class="side">
-        <section>
-          <h2>Education</h2>
-          {education.map(({ data: e }) => (
-            <div class="edu card">
-              <strong>{e.degree}{e.honors && <span class="honors">, {e.honors}</span>}</strong>
-              <span>{e.school}</span>
-              <span class="when">{e.start} – {e.end ?? "Present"} · {e.location}</span>
-            </div>
+    <section class="daynight">
+      <article class="day" data-reveal="left">
+        <p class="tag"><span class="sun" aria-hidden="true"></span>By day</p>
+        <h2>Backend systems and AI tooling at {current.data.company}.</h2>
+        <ul class="mini">
+          {current.data.highlights.slice(0, 4).map((h) => <li><Icon name={h.icon} />{h.label}</li>)}
+        </ul>
+        <a class="link" href={url(`experience/${current.id}/`)}>More about the job <span class="arrow">→</span></a>
+      </article>
+      <article class="night" data-reveal="right">
+        <div class="stars" aria-hidden="true">{stars.map((s) => <i style={`left:${s.x}%;top:${s.y}%;width:${s.s}px;height:${s.s}px;animation-delay:${s.d}s`}></i>)}</div>
+        <p class="tag"><span class="moon" aria-hidden="true"></span>By night</p>
+        <h2>Games, apps and sites, shipped for real.</h2>
+        <ul class="thumbs">
+          {projects.map((p) => (
+            <li>
+              <a href={url(`projects/${p.id}/`)} title={p.data.title}>
+                {p.data.cover && <Image src={p.data.cover} alt="" widths={[240, 400]} sizes="200px" />}
+                <span>{p.data.title}</span>
+              </a>
+            </li>
           ))}
-        </section>
-      </aside>
-    </div>
+        </ul>
+      </article>
+    </section>
 
-    <section class="section skills-wrap">
-      <div class="section-head"><h2>Skills & tools</h2></div>
-      <div class="skills">
-        {skills.map((g) => (
-          <div class="card group">
+    <section class="section">
+      <div class="head" data-reveal>
+        <p class="eyebrow">Toolbox</p>
+        <Kinetic as="h2" text="What I work with" />
+      </div>
+      <div class="toolbox">
+        {skills.map((g, gi) => (
+          <div class="group" data-reveal style={`--i:${gi}`}>
             <h3>{g.group}</h3>
-            <ul class="tags">{g.items.map((s) => <li>{s}</li>)}</ul>
+            <ul>{g.items.map((s, i) => <li style={`--j:${i}`}>{s}</li>)}</ul>
           </div>
         ))}
+      </div>
+    </section>
+
+    <section class="section school">
+      {education.map(({ data: e }) => (
+        <div class="diploma" data-reveal="zoom">
+          <div class="seal" aria-hidden="true">
+            <svg viewBox="0 0 200 200">
+              <defs><path id="seal-ring" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" /></defs>
+              <circle cx="100" cy="100" r="96" />
+              <g class="spin"><text textLength="464" lengthAdjust="spacing"><textPath href="#seal-ring">{`${(e.honors ?? "Graduate").toUpperCase()} · ${(e.honors ?? "Graduate").toUpperCase()} · `}</textPath></text></g>
+            </svg>
+            <Icon name="cap" />
+          </div>
+          <div class="dip-body">
+            <p class="eyebrow">Education</p>
+            <p class="school-name">{e.school}</p>
+            <p class="degree">{e.degree}{e.honors && <>, <em>{e.honors}</em></>}</p>
+            <p class="span"><span class="big-num">{e.start}</span><span class="dash">→</span><span class="big-num">{e.end ?? "now"}</span></p>
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <section class="section">
+      <details class="long" data-reveal>
+        <summary><span>The long version</span><span class="plus" aria-hidden="true">+</span></summary>
+        <div class="prose">
+          <p>I'm a software engineer with {years}+ years of experience building <strong>scalable backend systems, data pipelines and cloud-native applications</strong>.</p>
+          <p>At <strong>Dell Technologies</strong> I design Python microservices for ML-driven applications, build agent workflows with LangChain and LangGraph, and write <strong>Model Context Protocol servers</strong> that give AI agents safe, standardized access to internal data and tools. I also spend a lot of time on the less glamorous parts: PostgreSQL tuning, ETL pipelines, and the Docker, Kubernetes and CI/CD setup that gets it all to production.</p>
+          <p>Before Dell I was at <strong>Southwest Research Institute</strong>, working on the real-time traffic management system the Oregon Department of Transportation uses to monitor its roads.</p>
+          <p>Outside work I like shipping things end to end. <a href={url("projects/glimpse/")}>Glimpse</a> is a voice assistant that sees your screen and points at things, with the AI of your choice. <a href={url("projects/dark-souls-boss-ranker/")}>Dark Souls Boss Ranker</a> is a community ranking site running entirely on Cloudflare. <a href={url("projects/wild-west-shootout/")}>Wild West Shootout</a> is a party game I made with a friend, coming to Steam in January 2027, and I'm also building an <a href={url("projects/tactics-rpg/")}>untitled tactics RPG</a> in Unity.</p>
+        </div>
+      </details>
+      <div class="links" data-reveal>
+        <a class="btn primary" href={url(site.resumePdf)} target="_blank" rel="noopener"><Icon name="file" />Résumé</a>
+        <a class="btn" href={site.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" />LinkedIn</a>
+        <a class="btn" href={site.github} target="_blank" rel="noopener"><Icon name="github" />GitHub</a>
       </div>
     </section>
   </div>
 </Base>
 
 <style>
-  .layout { display: grid; gap: 3rem; }
-  @media (min-width: 920px) { .layout { grid-template-columns: 1fr 20rem; gap: 4rem; } }
-  .prose { font-size: 1.08rem; }
+  /* Hello */
+  .hello { display: grid; gap: 2rem; align-items: center; padding: 4.5rem 0 3rem; }
+  @media (min-width: 860px) { .hello { grid-template-columns: 1fr auto; gap: 3rem; } }
+  .hello :global(h1) { margin: 0; font-size: clamp(3rem, 9vw, 6.4rem); line-height: .95; letter-spacing: -0.055em; font-weight: 780; }
+  .lede { margin: 1.4rem 0 0; font-size: clamp(1.05rem, 1.7vw, 1.25rem); max-width: 32rem; }
+  .mono-badge { position: relative; width: clamp(180px, 24vw, 260px); aspect-ratio: 1; justify-self: center; }
+  .mono-badge svg { width: 100%; height: 100%; overflow: visible; }
+  .mono-badge text { font-family: var(--mono); font-size: 15px; font-weight: 600; fill: var(--accent); }
+  .spin { transform-origin: 100px 100px; animation: turn 30s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  .jt {
+    position: absolute; inset: 22%; display: grid; place-items: center; border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--accent) 55%, #fff), var(--accent));
+    color: var(--accent-ink); font-family: var(--display); font-weight: 800; font-size: clamp(2.4rem, 5vw, 3.6rem); letter-spacing: -0.05em;
+    box-shadow: 0 20px 50px -20px var(--accent); animation: bob 5s ease-in-out infinite;
+  }
+  @keyframes bob { 50% { transform: translateY(-8px) rotate(-3deg); } }
+
+  /* Day and night */
+  .daynight { display: grid; gap: 1.25rem; }
+  @media (min-width: 900px) { .daynight { grid-template-columns: 1fr 1fr; } }
+  .day, .night { position: relative; overflow: hidden; border-radius: 26px; padding: 2rem; display: grid; align-content: start; gap: 1rem; }
+  .day { background: linear-gradient(160deg, #FFF6DF, #FBE3C4); color: #4A3A22; }
+  .night { background: linear-gradient(160deg, #10163A, #070A1C); color: #B9C2E8; }
+  .day h2, .night h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.08; letter-spacing: -0.035em; font-weight: 750; }
+  .day h2 { color: #2B1F0E; }
+  .night h2 { color: #fff; }
+  .tag { margin: 0; display: inline-flex; align-items: center; gap: .6rem; font-family: var(--mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+  .sun { width: 22px; height: 22px; border-radius: 50%; background: #F4A52B; box-shadow: 0 0 0 5px rgba(244, 165, 43, .25), 0 0 24px #F4A52B; animation: glow 3s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 0 9px rgba(244, 165, 43, .15), 0 0 34px #F4A52B; } }
+  .moon { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset -7px -2px 0 0 #E9EDFF; transform: rotate(-20deg); }
+  .mini { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .mini li { display: flex; align-items: center; gap: .55rem; padding: .7rem .8rem; border-radius: 14px; background: rgba(255, 255, 255, .6); font-weight: 600; font-size: .92rem; color: #2B1F0E; }
+  .mini :global(svg) { width: 20px; height: 20px; color: #B36A00; flex: none; }
+  .link { margin-top: .5rem; font-weight: 650; color: #2B1F0E; }
+  .link:hover { color: #8A4F00; }
+  .stars { position: absolute; inset: 0; pointer-events: none; }
+  .stars i { position: absolute; border-radius: 50%; background: #fff; animation: twinkle 3.5s ease-in-out infinite; }
+  @keyframes twinkle { 50% { opacity: .15; transform: scale(.6); } }
+  .thumbs { position: relative; list-style: none; margin: .5rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .thumbs a { position: relative; display: block; overflow: hidden; border-radius: 14px; aspect-ratio: 16 / 10; border: 1px solid rgba(255, 255, 255, .12); }
+  .thumbs :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+  .thumbs a:hover :global(img) { transform: scale(1.08); }
+  .thumbs span { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.4rem .7rem .55rem; background: linear-gradient(transparent, rgba(5, 8, 22, .92)); color: #fff; font-weight: 650; font-size: .85rem; line-height: 1.2; }
+
+  /* Toolbox */
+  .section { padding-top: 5rem; }
+  .head { margin-bottom: 2rem; }
+  .head :global(h2) { margin: 0; font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1; letter-spacing: -0.045em; font-weight: 750; }
+  .toolbox { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+  .group { padding: 1.5rem; border-radius: 22px; background: var(--bg-raised); border: 1px solid var(--line); }
+  .group h3 { margin: 0 0 1rem; font-size: 1.35rem; letter-spacing: -0.03em; }
+  .group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .45rem; }
+  .group li {
+    padding: .5rem .85rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: .9rem;
+    transition: transform .25s cubic-bezier(.2, .8, .2, 1.6), background .2s, color .2s;
+  }
+  .group li:hover { transform: translateY(-3px) rotate(-2deg); background: var(--accent); color: var(--accent-ink); }
+  :global(.js-motion) .group:not(.in) li { opacity: 0; transform: scale(.6); }
+  :global(.js-motion) .group.in li { transition: opacity .4s, transform .5s cubic-bezier(.2, .8, .2, 1.6), background .2s, color .2s; transition-delay: calc(var(--j) * 60ms + .2s), calc(var(--j) * 60ms + .2s), 0s, 0s; }
+
+  /* Education */
+  .diploma {
+    display: grid; gap: 2rem; align-items: center; padding: 2rem; border-radius: 28px; border: 1px solid var(--line);
+    background: repeating-linear-gradient(-45deg, transparent 0 14px, color-mix(in srgb, var(--accent) 4%, transparent) 14px 15px), var(--bg-raised);
+  }
+  @media (min-width: 760px) { .diploma { grid-template-columns: auto 1fr; gap: 3rem; padding: 2.5rem 3rem; } }
+  .seal { position: relative; width: 170px; aspect-ratio: 1; justify-self: center; color: var(--accent); }
+  .seal svg { width: 100%; height: 100%; }
+  .seal circle { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 5; }
+  .seal text { font-family: var(--mono); font-size: 16px; font-weight: 700; fill: var(--accent); }
+  .seal > :global(svg:last-child) { position: absolute; inset: 33%; width: 34%; height: 34%; }
+  .school-name { margin: 0; font-family: var(--display); font-weight: 750; font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.05; letter-spacing: -0.04em; color: var(--text); }
+  .degree { margin: .5rem 0 0; font-size: 1.1rem; color: var(--text); }
+  .degree em { color: var(--accent); font-style: normal; font-weight: 650; }
+  .span { margin: 1.2rem 0 0; display: flex; align-items: baseline; gap: .8rem; }
+  .span .big-num { font-size: clamp(2.4rem, 6vw, 3.6rem); }
+  .dash { color: var(--accent); font-size: 1.6rem; font-weight: 700; }
+
+  /* Long version */
+  .long { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .long summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 0; font-family: var(--display); font-weight: 700; font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -0.03em; color: var(--text); }
+  .long summary::-webkit-details-marker { display: none; }
+  .long summary:hover { color: var(--accent); }
+  .plus { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 1.6rem; transition: transform .3s; }
+  .long[open] .plus { transform: rotate(45deg); }
+  .long .prose { padding-bottom: 2rem; font-size: 1.08rem; }
   .links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
-  .links a { border-bottom: 1px solid var(--line); }
-  .side h2 { margin: 0 0 1rem; font-family: var(--mono); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); font-weight: 500; }
-  .edu { display: grid; gap: .15rem; padding: 1.1rem 1.25rem; }
-  .edu strong { font-size: 1rem; }
-  .honors { font-weight: 400; color: var(--muted); }
-  .edu span { font-size: .92rem; }
-  .edu .when { font-family: var(--mono); font-size: .75rem; color: var(--faint); margin-top: .3rem; }
-  .skills-wrap { margin-top: 2rem; }
-  .skills { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
-  .group { padding: 1.2rem 1.25rem 1.3rem; }
-  .group h3 { margin: 0 0 .85rem; font-size: 1rem; }
 </style>

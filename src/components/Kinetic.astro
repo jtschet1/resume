@@ -1,0 +1,15 @@
+---
+// A heading whose words rise into place one after another on page load.
+// Words listed in `accent` get the cobalt shimmer. Screen readers get the plain text.
+interface Props {
+  text: string;
+  as?: "h1" | "h2" | "p";
+  accent?: string[];
+  delay?: number; // seconds before the first word
+  class?: string;
+}
+const { text, as: Tag = "h1", accent = [], delay = 0, class: cls } = Astro.props;
+const words = text.split(/\s+/);
+const clean = (w: string) => w.replace(/[^\p{L}\p{N}'’-]/gu, "");
+---
+<Tag class:list={["kinetic", cls]} aria-label={text} style={`--d:${delay}s`}>{words.map((w, i) => <><span class:list={["kw", { accent: accent.includes(clean(w)) }]} aria-hidden="true"><span style={`--i:${i}`}>{w}</span></span>{i < words.length - 1 ? " " : ""}</>)}</Tag>

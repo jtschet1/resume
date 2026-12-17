@@ -6,6 +6,11 @@ location: San Antonio, TX
 start: 2022-01-01
 end: 2023-01-01
 summary: Real-time traffic management software for the Oregon Department of Transportation.
+highlights:
+  - { icon: road, label: "Traffic management" }
+  - { icon: code, label: "C# / .NET" }
+  - { icon: check, label: "Unit testing" }
+  - { icon: spark, label: "Real-time systems" }
 tags: [C#, .NET, Unit testing, Real-time systems]
 ---
 

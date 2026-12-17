@@ -1,145 +1,160 @@
 ---
 import Base from "../layouts/Base.astro";
-import ProjectFeature from "../components/ProjectFeature.astro";
-import CertList from "../components/CertList.astro";
+import Kinetic from "../components/Kinetic.astro";
+import AgentTrace from "../components/AgentTrace.astro";
+import Marquee from "../components/Marquee.astro";
+import ProjectStack from "../components/ProjectStack.astro";
+import CertBadge from "../components/CertBadge.astro";
 import Icon from "../components/Icon.astro";
-import { site } from "../lib/site";
-import { url, range, getJobs, getProjects, getCerts, yearsOfExperience } from "../lib/util";
+import { site, skills } from "../lib/site";
+import { url, getJobs, getProjects, getCerts, yearsOfExperience } from "../lib/util";
 
 const jobs = await getJobs();
-const projects = await getProjects();
-const featured = projects.filter((p) => p.data.featured);
+const projects = (await getProjects()).filter((p) => p.data.featured);
 const certs = await getCerts();
 const years = await yearsOfExperience();
 const current = jobs.find((j) => !j.data.end) ?? jobs[0];
-const building = projects.find((p) => p.data.status === "in progress");
-const upcoming = projects.find((p) => p.data.callout && p.data.status !== "in progress");
+const stack = skills.flatMap((g) => g.items);
+const yr = (d?: Date) => (d ? String(d.getUTCFullYear()) : "now");
 
-const stats = [
-  { value: `${years}+`, label: "years shipping software" },
-  { value: `${projects.length}`, label: "side projects" },
-  { value: `${certs.length}`, label: "certifications" },
+const numbers = [
+  { value: years, suffix: "+", label: "years shipping production software" },
+  { value: projects.length, suffix: "", label: "side projects, from games to AI apps" },
+  { value: 280, suffix: "", label: "bosses ranked on Dark Souls Boss Ranker" },
+  { value: certs.length, suffix: "", label: "certifications, ML to agents" },
 ];
 ---
 <Base>
-  <section class="hero container">
-    <div class="intro">
-      <p class="eyebrow">{current.data.role} · {current.data.company}</p>
-      <h1>Hi, I'm Johann. I build backend systems and the tools <span>AI agents</span> run on.</h1>
-      <p class="lede">
-        Python microservices, MCP servers, agent workflows and the data pipelines underneath them. {years}+ years of
-        turning messy requirements into production software.
-      </p>
-      <div class="cta">
-        <a class="btn primary" href={url("projects/")}>See my projects <Icon name="arrow-right" /></a>
-        <a class="btn" href={url(site.resumePdf)} target="_blank" rel="noopener"><Icon name="file" />Résumé</a>
-        <a class="icon-btn" href={site.github} target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><Icon name="github" /></a>
-        <a class="icon-btn" href={site.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin" /></a>
+  <section class="hero">
+    <div class="glow" aria-hidden="true"><i></i><i></i></div>
+    <div class="container hero-grid">
+      <div class="intro">
+        <p class="eyebrow enter" style="--d:.05s">{current.data.role} · {current.data.company}</p>
+        <Kinetic text="I build the tools AI agents run on." accent={["AI", "agents"]} delay={0.15} class="headline" />
+        <p class="lede enter" style="--d:.75s">MCP servers, agent workflows and the Python services underneath them.</p>
+        <div class="cta enter" style="--d:.9s">
+          <a class="btn primary" href={url("projects/")}>See what I've built <Icon name="arrow-right" /></a>
+          <a class="btn" href={url(site.resumePdf)} target="_blank" rel="noopener"><Icon name="file" />Résumé</a>
+        </div>
       </div>
+      <div class="enter trace-wrap" style="--d:.35s"><AgentTrace /></div>
     </div>
-
-    <aside class="now card" aria-label="Right now">
-      <div class="now-bar" aria-hidden="true"><i></i><i></i><i></i><span>now.md</span></div>
-      <dl>
-        <div><dt>Working at</dt><dd>{current.data.company}, as {current.data.role}</dd></div>
-        <div><dt>Building</dt><dd>MCP servers and LangGraph agent workflows</dd></div>
-        {building && <div><dt>Side project</dt><dd><a href={url(`projects/${building.id}/`)}>{building.data.title}</a>, in progress</dd></div>}
-        {upcoming && <div><dt>Coming up</dt><dd><a href={url(`projects/${upcoming.id}/`)}>{upcoming.data.title}</a>: {upcoming.data.callout}</dd></div>}
-        <div><dt>Latest cert</dt><dd>{certs[0].data.name}</dd></div>
-      </dl>
-    </aside>
+    <a class="scroll-cue enter" href="#numbers" style="--d:1.6s" aria-label="Scroll down"><span></span></a>
   </section>
 
-  <section class="container">
-    <ul class="stats">
-      {stats.map((s) => <li><strong>{s.value}</strong><span>{s.label}</span></li>)}
-    </ul>
+  <section class="ticker" aria-label="Tools I work with">
+    <Marquee items={stack} speed={55} />
+    <Marquee items={[...stack].reverse()} reverse speed={70} />
   </section>
 
-  <section class="section container">
-    <div class="section-head">
-      <h2>Selected projects</h2>
-      <a class="more" href={url("projects/")}>All projects <span class="arrow">→</span></a>
+  <section id="numbers" class="container numbers">
+    {numbers.map((n, i) => (
+      <div class="num" data-reveal style={`--i:${i}`}>
+        <span class="big-num"><span data-count={n.value}>{n.value}</span>{n.suffix}</span>
+        <span class="label">{n.label}</span>
+      </div>
+    ))}
+  </section>
+
+  <section class="container section">
+    <div class="head" data-reveal>
+      <p class="eyebrow">Projects</p>
+      <Kinetic as="h2" text="Things I've built" />
     </div>
-    <div class="features">
-      {featured.map((p, i) => <ProjectFeature project={p} index={i} total={featured.length} />)}
+    <ProjectStack projects={projects} />
+    <p class="all" data-reveal><a class="btn" href={url("projects/")}>Every project, in depth <Icon name="arrow-right" /></a></p>
+  </section>
+
+  <section class="container section">
+    <div class="head" data-reveal>
+      <p class="eyebrow">Experience</p>
+      <Kinetic as="h2" text="Where I've worked" />
+    </div>
+    <div class="jobs">
+      {jobs.map((j, i) => (
+        <a class="job" href={url(`experience/${j.id}/`)} data-reveal={i % 2 ? "right" : "left"}>
+          <span class="years"><span>{yr(j.data.start)}</span><span class="to">→</span><span>{yr(j.data.end)}</span></span>
+          <span class="co">{j.data.company}</span>
+          <span class="role">{j.data.role}</span>
+          <span class="icons" aria-hidden="true">{j.data.highlights.slice(0, 4).map((h) => <span title={h.label}><Icon name={h.icon} /></span>)}</span>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      ))}
     </div>
   </section>
 
-  <section class="section container split">
-    <div>
-      <div class="section-head">
-        <h2>Experience</h2>
-        <a class="more" href={url("experience/")}>Details <span class="arrow">→</span></a>
+  <section class="container section">
+    <div class="head row" data-reveal>
+      <div>
+        <p class="eyebrow">Certifications</p>
+        <Kinetic as="h2" text="Always learning" />
       </div>
-      <ol class="jobs">
-        {jobs.map((j) => (
-          <li>
-            <a class="card linked job" href={url(`experience/#${j.id}`)}>
-              <span class="when">{range(j.data.start, j.data.end)}</span>
-              <strong>{j.data.role}</strong>
-              <span class="co">{j.data.company}</span>
-              <span class="sum">{j.data.summary}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
+      <a class="more" href={url("certifications/")}>All {certs.length} <span class="arrow">→</span></a>
     </div>
-    <div>
-      <div class="section-head">
-        <h2>Certifications</h2>
-        <a class="more" href={url("certifications/")}>All {certs.length} <span class="arrow">→</span></a>
-      </div>
-      <CertList certs={certs.slice(0, 3)} compact />
+    <div class="medals">
+      {certs.map((c, i) => <CertBadge cert={c} index={i} />)}
     </div>
   </section>
 </Base>
 
 <style>
-  .hero { display: grid; gap: 3rem; align-items: center; padding-top: 5rem; padding-bottom: 3rem; }
-  @media (min-width: 920px) { .hero { grid-template-columns: 1.5fr 1fr; padding-top: 7rem; padding-bottom: 4rem; } }
-  h1 { margin: 0; font-size: clamp(2.3rem, 5.4vw, 3.7rem); line-height: 1.06; letter-spacing: -0.04em; font-weight: 750; }
-  h1 span {
-    background: linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent) 55%, var(--text)));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
+  /* Hero */
+  .hero { position: relative; min-height: calc(100svh - 72px); display: grid; align-content: center; padding: 3rem 0 4.5rem; overflow: hidden; }
+  .glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .glow i { position: absolute; width: 46vmax; aspect-ratio: 1; border-radius: 50%; filter: blur(70px); opacity: .5; }
+  .glow i:first-child { background: color-mix(in srgb, var(--accent) 30%, transparent); top: -18vmax; right: -10vmax; animation: drift 18s ease-in-out infinite alternate; }
+  .glow i:last-child { background: color-mix(in srgb, #ff7ac6 18%, transparent); bottom: -24vmax; left: -14vmax; animation: drift 22s ease-in-out infinite alternate-reverse; }
+  @keyframes drift { to { transform: translate(-8vmax, 6vmax) scale(1.15); } }
+  .hero-grid { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 980px) { .hero-grid { grid-template-columns: 1.15fr 1fr; gap: 3.5rem; } }
+  .intro :global(.headline) { margin: 0; font-size: clamp(2.8rem, 6vw, 5rem); line-height: .98; letter-spacing: -0.05em; font-weight: 780; text-wrap: balance; }
+  .lede { margin: 1.5rem 0 0; font-size: clamp(1.05rem, 1.6vw, 1.25rem); max-width: 30rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+  .trace-wrap { max-width: 520px; width: 100%; justify-self: center; }
+  .scroll-cue { position: absolute; left: 50%; bottom: 1.2rem; translate: -50% 0; width: 26px; height: 42px; border: 2px solid var(--line); border-radius: 14px; }
+  .scroll-cue span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--accent); animation: cue 1.8s ease-in-out infinite; }
+  @keyframes cue { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(14px); opacity: 0; } 100% { opacity: 0; } }
+  @media (max-height: 760px) { .scroll-cue { display: none; } }
+
+  /* Ticker */
+  .ticker { display: grid; gap: .4rem; padding: 1.6rem 0; border-block: 1px solid var(--line); background: var(--bg-sunk); }
+
+  /* Numbers */
+  .numbers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.5rem 1.5rem; padding-top: 5rem; padding-bottom: 3rem; }
+  @media (min-width: 900px) { .numbers { grid-template-columns: repeat(4, 1fr); } }
+  .num { display: grid; gap: .6rem; align-content: start; }
+  .num .big-num { font-size: clamp(3.4rem, 8vw, 6rem); }
+  .num:nth-child(odd) .big-num { color: var(--accent); }
+  .label { font-size: .95rem; max-width: 14rem; line-height: 1.4; }
+
+  /* Section heads */
+  .section { padding-top: 5rem; }
+  .head { margin-bottom: 2.25rem; }
+  .head.row { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
+  .head :global(h2) { margin: 0; font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1; letter-spacing: -0.045em; font-weight: 750; }
+  .all { margin: 2.5rem 0 0; text-align: center; }
+
+  /* Jobs */
+  .jobs { display: grid; gap: 1.25rem; }
+  @media (min-width: 860px) { .jobs { grid-template-columns: 1fr 1fr; } }
+  .job {
+    position: relative; overflow: hidden; display: grid; gap: .5rem; align-content: start; padding: 2rem 2rem 1.75rem;
+    border: 1px solid var(--line); border-radius: 22px; background: var(--bg-raised); isolation: isolate;
   }
-  .lede { margin: 1.4rem 0 0; font-size: 1.13rem; max-width: 36rem; }
-  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 2rem; }
-  .icon-btn {
-    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line);
-    color: var(--muted); transition: color .15s, border-color .15s, transform .15s;
-  }
-  .icon-btn:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-1px); }
-  .icon-btn :global(svg) { width: 20px; height: 20px; }
+  .job::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent); transform: translateY(101%); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .job:hover::before, .job:focus-visible::before { transform: none; }
+  .job:hover *, .job:focus-visible * { color: var(--accent-ink) !important; }
+  .years { display: flex; gap: .6rem; align-items: baseline; font-family: var(--display); font-weight: 750; font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: -0.05em; line-height: 1; color: var(--text); }
+  .years .to { color: var(--accent); font-size: .6em; }
+  .co { margin-top: .8rem; font-family: var(--display); font-weight: 650; font-size: 1.45rem; letter-spacing: -0.03em; color: var(--text); line-height: 1.15; }
+  .role { font-size: .95rem; }
+  .icons { display: flex; gap: .55rem; margin-top: 1rem; }
+  .icons span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); transition: background .3s; }
+  .job:hover .icons span { background: rgba(255, 255, 255, .16); }
+  .icons :global(svg) { width: 21px; height: 21px; }
+  .go { position: absolute; right: 1.6rem; top: 1.5rem; font-size: 1.6rem; color: var(--accent); transition: transform .3s; }
+  .job:hover .go { transform: translate(4px, -4px); }
 
-  .now { overflow: hidden; font-size: .92rem; box-shadow: var(--shadow); }
-  .now-bar { display: flex; align-items: center; gap: .4rem; padding: .7rem 1rem; border-bottom: 1px solid var(--line); background: var(--bg-sunk); }
-  .now-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
-  .now-bar span { margin-left: .5rem; font-family: var(--mono); font-size: .75rem; color: var(--faint); }
-  dl { margin: 0; padding: .5rem 1.2rem 1rem; }
-  dl div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: .7rem 0; border-bottom: 1px dashed var(--line); }
-  dl div:last-child { border-bottom: 0; }
-  dt { font-family: var(--mono); font-size: .75rem; color: var(--accent); padding-top: .15rem; }
-  dd { margin: 0; color: var(--text); }
-  dd a { border-bottom: 1px solid var(--accent); }
-  dd a:hover { color: var(--accent); }
-
-  .stats {
-    list-style: none; margin: 0; padding: 1.5rem 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
-    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
-  }
-  .stats li { display: flex; flex-direction: column; }
-  .stats strong { font-size: clamp(1.6rem, 4vw, 2.2rem); letter-spacing: -0.03em; line-height: 1.1; }
-  .stats span { font-size: .85rem; }
-
-
-  .split { display: grid; gap: 3rem; }
-  @media (min-width: 920px) { .split { grid-template-columns: 1fr 1fr; } }
-  .jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
-  .job { display: grid; gap: .1rem; padding: 1.1rem 1.25rem; }
-  .job .when { font-family: var(--mono); font-size: .75rem; color: var(--faint); }
-  .job strong { font-size: 1.02rem; }
-  .job:hover strong { color: var(--accent); }
-  .job .co { color: var(--text); font-size: .92rem; }
-  .job .sum { font-size: .9rem; margin-top: .35rem; }
+  /* Medals */
+  .medals { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .5rem; }
 </style>

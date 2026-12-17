@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import Kinetic from "../../components/Kinetic.astro";
 import ProjectFeature from "../../components/ProjectFeature.astro";
 import { getProjects } from "../../lib/util";
 
@@ -8,9 +9,9 @@ const projects = await getProjects();
 <Base title="Projects" description="Side projects by Johann Tschetter: Dark Souls Boss Ranker, Glimpse, Wild West Shootout and an untitled tactics RPG.">
   <div class="container">
     <header class="page-head">
-      <p class="eyebrow">Projects</p>
-      <h1>Things I've built</h1>
-      <p class="lede">Side projects I've designed, built and shipped end to end. Each one has the full story of how it works.</p>
+      <p class="eyebrow enter" style="--d:0s">Projects</p>
+      <Kinetic text="Things I've built" accent={["built"]} delay={0.1} />
+      <p class="lede enter" style="--d:.5s">Designed, built and shipped end to end. Open any one for the full story.</p>
     </header>
     <div class="features">
       {projects.map((p, i) => <ProjectFeature project={p} index={i} total={projects.length} headingLevel="h2" />)}

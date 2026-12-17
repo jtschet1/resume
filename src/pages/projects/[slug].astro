@@ -2,6 +2,7 @@
 import { Image, getImage } from "astro:assets";
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import Kinetic from "../../components/Kinetic.astro";
 import Icon from "../../components/Icon.astro";
 import { url, getProjects } from "../../lib/util";
 
@@ -26,7 +27,7 @@ const og = p.cover ? await getImage({ src: p.cover, width: 1200, format: "jpg" }
         <span class={`badge ${p.status === "live" ? "live" : p.status === "in progress" ? "wip" : ""}`}>{p.status}</span>
         <span class="badge">{p.years}</span>
       </div>
-      <h1>{p.title}</h1>
+      <Kinetic text={p.title} delay={0.05} />
       <p class="lede">{p.summary}</p>
       {p.callout && <p class="callout">{p.callout}</p>}
       <div class="actions">

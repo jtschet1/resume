@@ -2,6 +2,7 @@
 # Dates are YYYY-MM-DD; only the month and year are shown.
 - id: machine-learning
   name: Machine Learning Specialization
+  icon: agent
   issuer: Stanford Online / DeepLearning.AI
   started: 2025-08-01
   issued: 2026-10-01
@@ -19,6 +20,7 @@
 
 - id: citi-data-specimens
   name: Data or Specimens Only Research
+  icon: check
   issuer: CITI Program
   issued: 2026-06-01
   expires: 2029-06-01
@@ -26,18 +28,21 @@
 
 - id: claude-code-in-action
   name: Claude Code in Action
+  icon: code
   issuer: Anthropic
   issued: 2026-05-03
   url: https://verify.skilljar.com/c/qtnptakkfkac
 
 - id: intro-agent-skills
   name: Introduction to Agent Skills
+  icon: spark
   issuer: Anthropic
   issued: 2026-05-02
   url: https://verify.skilljar.com/c/acsebwwiixen
 
 - id: claude-code-101
   name: Claude Code 101
+  icon: cap
   issuer: Anthropic
   issued: 2026-05-01
   url: https://verify.skilljar.com/c/hit3ktyd8mze

@@ -1,14 +1,15 @@
 ---
 import { site } from "../lib/site";
 import Icon from "./Icon.astro";
+import Kinetic from "./Kinetic.astro";
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
   <div class="container inner">
-    <div class="cta">
+    <div class="cta" data-reveal>
       <p class="eyebrow">Get in touch</p>
-      <h2>Let's build something.</h2>
-      <p>I'm always happy to talk about backend systems, AI agents and MCP, or an interesting role.</p>
+      <Kinetic as="h2" text="Let's build something." accent={["something"]} />
+      <p>Backend systems, AI agents, MCP, or an interesting role: I'm always happy to talk.</p>
       <div class="row">
         <a class="btn primary" href={`mailto:${site.email}`}><Icon name="mail" />Email me</a>
         <button class="btn copy-email" type="button" data-email={site.email} aria-live="polite">Copy email</button>
@@ -27,10 +28,12 @@ const year = new Date().getFullYear();
 
 <style>
   .site-footer { margin-top: 5rem; border-top: 1px solid var(--line); background: var(--bg-sunk); }
-  .cta { padding: 4rem 0 3rem; max-width: 36rem; }
-  .cta h2 { margin: 0 0 .5rem; font-size: clamp(1.6rem, 3.5vw, 2.1rem); }
+  .cta { padding: 6rem 0 4rem; }
+  .cta :global(h2) { margin: 0 0 1.25rem; font-size: clamp(3rem, 10vw, 7.5rem); line-height: .95; letter-spacing: -0.055em; font-weight: 780; }
+  .cta p { font-size: 1.1rem; max-width: 34rem; }
   .cta p { margin: 0; }
-  .row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+  .row :global(.btn) { padding: .9rem 1.4rem; font-size: 1.02rem; }
   .copy-email[data-copied] { border-color: var(--accent); color: var(--accent); }
   .bottom {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
